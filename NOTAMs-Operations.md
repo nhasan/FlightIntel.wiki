@@ -6,9 +6,10 @@ change them. See the [overview](NOTAMs) for what each part does.
 ## The server
 
 `api.flightintel.com` runs everything in Docker, from
-`~/sw/containers/docker-compose.yml`. A copy is kept in nms-client at
-[`deploy/docker-compose.yml`](https://github.com/nhasan/nms-client/blob/main/deploy/docker-compose.yml);
-refresh it after changing the server's file.
+`~/sw/containers/docker-compose.yml`. The scripts and files that build and
+deploy it are in nms-client's
+[`deploy/`](https://github.com/nhasan/nms-client/tree/main/deploy)
+([README](https://github.com/nhasan/nms-client/blob/main/deploy/README.md)).
 
 | Service | Image | Does |
 |---|---|---|
@@ -18,68 +19,125 @@ refresh it after changing the server's file.
 | `swag` | `lscr.io/linuxserver/swag` | HTTPS reverse proxy; a wildcard certificate for `flightintel.com` from Let's Encrypt, validated through Cloudflare DNS |
 | `atis` | `pr0t0n/tdes-client-flightintel` | Keeps the `datis` table current |
 
-They share the external Docker network `flightintel-net`.
+They share the external Docker network `flightintel-net`. Beside them, cron
+runs the TFR loader (`~/sw/tfr/load_tfr.pl`) every 5 minutes; it writes
+`tfr_list.xml` into SWAG's web folder, served at `https://api.flightintel.com/data/`.
 
 ### Settings and secrets
 
-Secrets live only on the server, in the files the compose file names, never
-in git:
+`deploy.sh` writes the settings from nms-client's `deploy/templates/` and a
+secrets file laid out as
+[`secrets.env.example`](https://github.com/nhasan/nms-client/blob/main/deploy/secrets.env.example).
+Secrets live only on the server, in these files, never in git:
 
 | File | Holds |
 |---|---|
-| `nms-client/nms.env` (mode 600) | `NMS_BASE_URL`, `NMS_CLIENT_ID`, `NMS_CLIENT_SECRET`, `DB_PASSWORD`, `NMS_LOG_DIR` |
-| `flightintel-api/default.json` | the API's database connection, mounted over the image's `/app/config` |
-| `postgres/postgres.env` | the database password |
-| `swag/dns-conf/cloudflare.ini` (mode 600) | the Cloudflare credentials for certificates |
+| `.env` | what the compose file leaves to the server: the domain, time zone, and SWAG's user |
+| `postgres/postgres.env` (600) | the superuser's password, and the read-only `api` user's, which `postgres/initdb.d/init-user-db.sh` creates with the database |
+| `nms-client/nms.env` (600) | `NMS_BASE_URL`, `NMS_CLIENT_ID`, `NMS_CLIENT_SECRET`, `DB_PASSWORD`, `NMS_LOG_DIR` |
+| `flightintel-api/default.json` (600) | the API's database connection, mounted over the image's `/app/config` |
+| `tdes-client/tdesClient.conf` (600) | the D-ATIS client's SWIM subscription and database connection |
+| `swag/dns-conf/cloudflare.ini` (600) | the Cloudflare API token for certificates |
 
-`nms.env` points at NMS production. A copy of the staging settings is kept
-beside it.
+`nms.env` points at NMS production. Keep the secrets file itself safe, off
+the server.
+
+The server's compose file was written by hand before the scripts existed: it
+gives the domain and time zone directly rather than from `.env`, and is
+otherwise the same.
 
 ## Deploying
 
-### nms-client
+### A new server
 
-Build where there's room for Gradle (the server has 1 CPU and about 2 GB),
-then package and push from the server, which is logged in to Docker Hub:
+You need Linux with Docker, its Compose plugin and cron; ports 80 and 443
+open; the domain's DNS on Cloudflare with `api.<domain>` pointing at the
+server; and the NMS, SWIM and Cloudflare credentials. Then, on the server:
 
 ```sh
-# On a development machine, from main
-./gradlew test installDist
-tar czf - Dockerfile build/install/nms-client | ssh api.flightintel.com \
-  'cd ~/sw/nms-client-build && tar xzf - && docker build -t pr0t0n/nms-client-flightintel:1.2.0 .'
+git clone https://github.com/nhasan/nms-client.git
+cd nms-client/deploy
+cp secrets.env.example secrets.env && chmod 600 secrets.env
+$EDITOR secrets.env
+./deploy.sh --secrets secrets.env
+```
 
-# On the server
-docker tag pr0t0n/nms-client-flightintel:1.2.0 pr0t0n/nms-client-flightintel:latest
-docker push pr0t0n/nms-client-flightintel:1.2.0
+`deploy.sh` checks what's needed (and names any Perl packages the TFR loader
+lacks), writes the settings into `~/sw/containers`, creates the network,
+pulls the images, starts Postgres and waits for it, starts the rest, installs
+the TFR loader and its cron job, then waits for nms-client's first sync (a
+full load, about 70,000 NOTAMs) and for the API to answer through SWAG, which
+may take a few minutes to get its certificate.
+
+### Releasing a new version
+
+1. Merge the change, with the version bumped (`build.gradle.kts` for
+   nms-client, `package.json` for FlightIntel-api).
+2. Build and push the image, from a machine with git, Docker and enough
+   memory, logged in to Docker Hub. nms-client's Gradle build needs about
+   1.5 GB, more than the server (1 CPU, 2 GB) can spare.
+
+   ```sh
+   ./build.sh --push nms-client        # or flightintel-api, tdes-client; none for all
+   ```
+
+   It tags the image with its version and `latest`; the D-ATIS client's with
+   `git-<commit>`.
+3. On the server, pull and recreate what changed:
+
+   ```sh
+   ./deploy.sh --secrets secrets.env
+   ```
+
+   Settings that exist are kept; add `--force-config` to rewrite them from the
+   templates and secrets, such as after a password changes.
+
+A new nms-client version adds any new columns to `notams` as it starts.
+Watch its first summary line (below).
+
+### Rolling back
+
+Point `latest` at the previous version, on Docker Hub and on the server, and
+recreate the service:
+
+```sh
+# Back from nms-client 1.2.0 to 1.1.2, say
+docker pull pr0t0n/nms-client-flightintel:1.1.2
+docker tag pr0t0n/nms-client-flightintel:1.1.2 pr0t0n/nms-client-flightintel:latest
 docker push pr0t0n/nms-client-flightintel:latest
 cd ~/sw/containers && docker compose up -d --no-deps --force-recreate nms
 ```
 
-A new version adds any new columns to `notams` as it starts. Watch its first
-summary line (below).
+Docker Hub keeps each version pushed: nms-client from 1.0.0, FlightIntel-api
+from 1.2.0 (its only earlier tag is `0.1`, from 2024). A version can add
+columns to `notams`; an older one leaves them as they are, so they can go
+stale until the newer version runs again.
 
-### FlightIntel-api
+Moving Docker Hub's `latest` back too matters: otherwise the next `deploy.sh`
+pulls the newer image again.
 
-There's no local Node: build the image on the server, and run npm (such as to
-update dependencies) in a throwaway container:
+### Trying an image first
+
+To try an image without touching the live one, run it once on
+`flightintel-net` with the real config mounted, and query it from inside the
+container with no port published:
+
+```sh
+docker run --rm -i --network flightintel-net \
+  -v ~/sw/containers/flightintel-api:/app/config:ro --entrypoint sh pr0t0n/flightintel-api:<new> <<'EOF'
+node app.js & sleep 2
+wget -q -O - http://localhost:8000/notams/TTN | head -c 300
+EOF
+```
+
+### Without Node or a JDK locally
+
+`build.sh` needs neither. To run npm by hand, such as to update the API's
+dependencies, use a throwaway container in the repository:
 
 ```sh
 docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/app" -w /app node:26-alpine npm install …
 ```
-
-Before swapping images, keep the running one as a fallback tag, then tag the
-new one `latest` and recreate:
-
-```sh
-docker tag pr0t0n/flightintel-api:latest pr0t0n/flightintel-api:pre-<change>
-docker tag pr0t0n/flightintel-api:<new> pr0t0n/flightintel-api:latest
-cd ~/sw/containers && docker compose up -d --no-deps --force-recreate flightintel-api
-```
-
-To go back, tag the fallback `latest` and recreate again. To try a new image
-first without touching the live one, run it once on `flightintel-net` with the
-real config mounted, and query it from inside the container with no port
-published.
 
 ## Checking
 
@@ -123,12 +181,15 @@ Run SQL with `docker exec -i postgres psql -U postgres -d postgres`.
 
 ### Switching between NMS staging and production
 
-1. Put the environment's credentials and `NMS_BASE_URL` in `nms.env`.
-   Against staging, add `NMS_SKIP_LOCATIONS=JFK,PHX,ZAB,PND,HCT`: staging uses
-   those as test airports, with made-up NOTAMs. Production needs none.
-2. `DELETE FROM nms_sync_state;` so the next run is a full load: the two
+1. Put the environment's credentials and `NMS_BASE_URL` in the secrets file,
+   and rewrite the settings with `./deploy.sh --secrets secrets.env --force-config`
+   (or edit `nms-client/nms.env` on the server directly).
+2. Against staging, add `NMS_SKIP_LOCATIONS=JFK,PHX,ZAB,PND,HCT` to `nms.env`:
+   staging uses those as test airports, with made-up NOTAMs. Production needs
+   none, so the template doesn't have it.
+3. `DELETE FROM nms_sync_state;` so the next run is a full load: the two
    environments' NOTAM IDs differ. Mind the once-a-day full-load limit.
-3. Recreate the `nms` container and watch for the full load's summary line.
+4. Recreate the `nms` container and watch for the full load's summary line.
 
 ### The FAA's limits
 
