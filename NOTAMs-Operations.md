@@ -42,9 +42,8 @@ Secrets live only on the server, in these files, never in git:
 `nms.env` points at NMS production. Keep the secrets file itself safe, off
 the server.
 
-The server's compose file was written by hand before the scripts existed: it
-gives the domain and time zone directly rather than from `.env`, and is
-otherwise the same.
+The server's compose file is the one in nms-client's `deploy/`, with the
+domain, time zone and SWAG's user in `.env` beside it.
 
 ## Deploying
 
