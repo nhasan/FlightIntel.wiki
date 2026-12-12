@@ -71,7 +71,8 @@ may take a few minutes to get its certificate.
 ### Releasing a new version
 
 1. Merge the change, with the version bumped (`build.gradle.kts` for
-   nms-client, `package.json` for FlightIntel-api).
+   nms-client, `package.json` for FlightIntel-api, `pom.xml` for the D-ATIS
+   client).
 2. Build and push the image, from a machine with git, Docker and enough
    memory, logged in to Docker Hub. nms-client's Gradle build needs about
    1.5 GB, more than the server (1 CPU, 2 GB) can spare.
@@ -80,8 +81,7 @@ may take a few minutes to get its certificate.
    ./build.sh --push nms-client        # or flightintel-api, tdes-client; none for all
    ```
 
-   It tags the image with its version and `latest`; the D-ATIS client's with
-   `git-<commit>`.
+   It tags the image with its version and `latest`.
 3. On the server, pull and recreate what changed:
 
    ```sh
