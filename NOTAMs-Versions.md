@@ -125,7 +125,7 @@ The NOTAM screens' changes, on `master` and not yet in a release:
 
 | Pull request | Merged | What changed |
 |---|---|---|
-| [#99](https://github.com/nhasan/FlightIntel/pull/99) | open | **Show on map:** a chip on each NOTAM whose location is known; circles, areas, lines and points from the text, obstacles as the chart symbol |
+| [#99](https://github.com/nhasan/FlightIntel/pull/99) | 13 Dec 2026 | **Show on map:** a chip on each NOTAM whose location is known; circles, areas, lines and points from the text, obstacles as the chart symbol |
 | [#98](https://github.com/nhasan/FlightIntel/pull/98) | 13 Dec 2026 | Groups and badges from the Q-code (Closure, Out of service, Limited, Active, Work in progress); a chip for each group; no count in the title bar; SN, PCT, WID and OBS written out |
 | [#96](https://github.com/nhasan/FlightIntel/pull/96) | 12 Dec 2026 | Each NOTAM's schedule, the Q-line's unusual parts, and its ICAO text |
 | [#95](https://github.com/nhasan/FlightIntel/pull/95) | 12 Dec 2026 | Plain language; ended NOTAMs hidden; the seen-NOTAMs key per location and subject |
