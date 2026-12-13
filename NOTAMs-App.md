@@ -44,7 +44,7 @@ flowchart LR
 | `NotamRepository` | Fetches `https://api.flightintel.com/notams/{location}` into `NOTAM_{location}.json` in the app's external files folder `notam/`, through a `.part` file renamed when complete. A copy younger than 15 minutes serves unless a refresh is asked for. When a download fails, an older copy, kept up to a day, serves with the reason; with none, the screen says why. |
 | `NotamParser` | Reads the API's list with Gson. Numbers given as strings (`"000"`) are read as numbers; times are ISO 8601. |
 | `NotamItem` | A NOTAM as the screen shows it: number, ICAO twin, subject, text, times, restriction, schedule, Q-line parts, ICAO text, and the shapes of where it is. |
-| `NotamGeometry` | Where a NOTAM is, as `NotamShape`s, from its text or else its Q-line ([below](#where-a-notam-is)); obstacle heights; distances. Plain Kotlin, unit-tested. |
+| `NotamGeometry` | Where a NOTAM is, as `NotamShape`s, from its text or else its Q-line ([below](#where-a-notam-is)); obstacle heights; distances, bearings and the middle of the shapes. Plain Kotlin, unit-tested. |
 | `NotamMapActivity`, `NotamMapFragment` | The map: the NOTAM's shapes, and the airport when near, on OpenStreetMap through osmdroid, as the TFR map draws. |
 | `NotamDisplay` | The rules below: subjects, timing, order, status wording, times, the subtitle, the schedule and Q-line wording, the text to copy or share. Plain Kotlin, unit-tested. |
 | `NotamViewModel` | Loads through the repository; holds the screen's state. Survives rotation, so nothing is fetched again. |
@@ -210,6 +210,15 @@ seconds (`381759.60N0902415.30W`, `395714N 0824240W`).
 - **The airport** in blue with its ident, when it's within 30 NM of the NOTAM,
   so you can see where the NOTAM is from the field. The navaid screen
   doesn't pass a position, so its maps have none.
+- **How far and which way:** a light blue dashed line from the airport to the
+  NOTAM (its point, its circle's centre, or the middle of the rest), labelled
+  halfway with the distance and compass point, `3.6 NM SW`; the title bar gives
+  it in full, as the obstacles screen does: `3.6 NM SW of 2GC, heading 217° M`,
+  the heading magnetic from the airport. Not shown within 0.5 NM of the
+  airport, where the title bar names the location instead.
+- **Colors** from `colors.xml`: `red_700` for what the NOTAM covers (the TFR
+  map's too), `blue_800` for the airport and the label, `blue_300` for the
+  line.
 - **The fit:** everything shown, with a margin clear of the scale bar and the
   navigation bar the map runs under; a lone point gets at least 2 NM around
   it.
@@ -233,4 +242,4 @@ saving), the subtitle, the shared text, new NOTAMs, ended ones, plain
 language, schedules and Q-line details. `NotamGeometryTest` covers where a
 NOTAM is, on real NOTAM texts: points, circles (metric too), areas, lists
 that close, lines, several shapes in one, the Q-line's circle, what isn't a
-position, nearness and obstacle heights.
+position, nearness, obstacle heights, bearings and the middle of the shapes.

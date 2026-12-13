@@ -125,6 +125,7 @@ The NOTAM screens' changes, on `master` and not yet in a release:
 
 | Pull request | Merged | What changed |
 |---|---|---|
+| [#100](https://github.com/nhasan/FlightIntel/pull/100) | 13 Dec 2026 | On the map, how far the NOTAM is from the airport and which way: a dashed line, `3.6 NM SW`, and in the title bar `3.6 NM SW of 2GC, heading 217° M`; the maps' colors from `colors.xml` (a new `red_700`, the TFR map's too) |
 | [#99](https://github.com/nhasan/FlightIntel/pull/99) | 13 Dec 2026 | **Show on map:** a chip on each NOTAM whose location is known; circles, areas, lines and points from the text, obstacles as the chart symbol |
 | [#98](https://github.com/nhasan/FlightIntel/pull/98) | 13 Dec 2026 | Groups and badges from the Q-code (Closure, Out of service, Limited, Active, Work in progress); a chip for each group; no count in the title bar; SN, PCT, WID and OBS written out |
 | [#96](https://github.com/nhasan/FlightIntel/pull/96) | 12 Dec 2026 | Each NOTAM's schedule, the Q-line's unusual parts, and its ICAO text |
