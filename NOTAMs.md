@@ -10,6 +10,7 @@ and which page covers each part.
 | [API](NOTAMs-API) | FlightIntel-api: the endpoint the app calls |
 | [App](NOTAMs-App) | The NOTAM screens in the Android app |
 | [Operations](NOTAMs-Operations) | Running, deploying and checking it all on the server |
+| [Version history](NOTAMs-Versions) | What changed in each version of nms-client, FlightIntel-api and the screens |
 
 ## What pilots see
 

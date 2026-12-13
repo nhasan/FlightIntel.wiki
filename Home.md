@@ -9,3 +9,4 @@ How FlightIntel gets NOTAMs from the FAA and shows them:
 - [API](NOTAMs-API): FlightIntel-api's `/notams` endpoint
 - [App](NOTAMs-App): the NOTAM screens
 - [Operations](NOTAMs-Operations): running, deploying and checking it on the server
+- [Version history](NOTAMs-Versions): what changed in each version

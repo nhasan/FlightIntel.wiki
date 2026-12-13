@@ -6,3 +6,4 @@
 - [API](NOTAMs-API)
 - [App](NOTAMs-App)
 - [Operations](NOTAMs-Operations)
+- [Version history](NOTAMs-Versions)
