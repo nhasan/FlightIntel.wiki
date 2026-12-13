@@ -127,7 +127,8 @@ header is tapped.
 ### Order
 
 In each group: NOTAMs in effect first, those with a **Closure** or
-**Out of service** badge first, then the newest; then upcoming NOTAMs, the soonest
+**Out of service** badge that apply now first (not one outside its scheduled
+times), then the newest; then upcoming NOTAMs, the soonest
 first. NOTAMs that have ended (a cached copy, or a screen left open) aren't
 shown or counted.
 
@@ -140,7 +141,9 @@ shown or counted.
     the first visit);
   - what's become of what it's about (below);
   - a status, kept current each minute: *Starts in 3 h*, *Ends in 40 min*
-    (within a day), *In effect* or *Permanent*.
+    (within a day), *In effect* or *Permanent*; for a NOTAM with a schedule
+    that's understood ([below](#schedules)), *Active for 2 h*, or *Next in 5 h*
+    in the colour of those not active.
 - **Text**, as issued or in plain language; selectable.
 
 The badge for what's become of what a NOTAM is about comes from the Q-code's
@@ -162,7 +165,9 @@ only to some aircraft, `RWY 06/24 CLSD TO ACFT WINGSPAN MORE THAN 79FT` with
 `QMRLT`, reads **Limited**. The badge says *Closure* rather than *Closed*,
 which beside the status could read as the NOTAM being closed.
 - **Schedule:** `Schedule: SAT 1730-2359`. Where NMS gives a description and
-  the ICAO form joined by `~`, only the ICAO form.
+  the ICAO form joined by `~`, only the ICAO form. When it's understood, its
+  times are marked UTC and the window now or next follows in UTC or local
+  time: `Schedule: DLY 0400-1300 UTC, next 14 Dec 04:00Z`.
 - **Q-line details**, only what isn't the usual: the levels when they aren't
   the surface to unlimited (`SFC – FL030`, `FL180 – UNL`), `IFR only` or
   `VFR only`, and a radius other than 5 NM.
@@ -178,6 +183,25 @@ which beside the status could read as the NOTAM being closed.
 - **Menu:** **Copy** and **Share** give the NOTAM as issued with its times;
   **Show ICAO format** (when there's ICAO text) sets out the whole NOTAM, Q-line
   and all, in monospace.
+
+### Schedules
+
+`NotamSchedule` reads a NOTAM's schedule (item D), in UTC, for the window
+it's active in now, or the next, within its period. 12% of NOTAMs have one
+(8,162 on 13 Dec 2026), and it understands 94% of them:
+
+| Form | Examples |
+|---|---|
+| Daily times | `DLY 0900-1800`, `DAILY …`, `0900-1800`, `1100/2200`, `DLY BTN …`, several a day, past midnight (`1500-0030`) |
+| Weekdays | `MON-FRI 1300-2100`, `SAT 1730-2359`, `FRI-MON …`, `EVERY TUE …`, days alone (`MON TUE WED`, all day) |
+| Dates | `29 1700-0100, 31 1800-0200`, `15-17 …`, `DEC 01-30 …`, `DEC 29-JAN 02 …`: months and years from the NOTAM's start, bare dates running on as they wrap |
+| All day, sun | `H24`; `SR-SS`, `SS-SR`, `HJ`, `HN`, at the Q-line's position (NOAA's formula) |
+| Given outright | `2612131900 TO 2612141100 …` |
+
+One it doesn't fully understand (exceptions such as `EXC HOL`, offsets such
+as `SR MINUS30`, free text, sunrise with no position) is shown as text, and
+the NOTAM as in effect, as before. The **In effect** and **Upcoming** chips go
+by the NOTAM's dates, not its schedule.
 
 ### When things go wrong
 
@@ -270,4 +294,6 @@ language, schedules and Q-line details. `NotamGeometryTest` covers where a
 NOTAM is, on real NOTAM texts: points, circles (metric too), areas, lists
 that close, lines, several shapes in one, the Q-line's circle, what isn't a
 position, nearness, obstacle heights, bearings, the middle of the shapes, and
-reading and matching what a NOTAM says it's measured from.
+reading and matching what a NOTAM says it's measured from. `NotamScheduleTest`
+covers each schedule form, windows past midnight, the NOTAM's period, and what
+isn't understood.
