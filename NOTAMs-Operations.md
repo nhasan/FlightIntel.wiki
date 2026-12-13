@@ -193,15 +193,18 @@ Run SQL with `docker exec -i postgres psql -U postgres -d postgres`.
 ### The FAA's limits
 
 - Change polls: at most every 3 minutes in production (nms-client uses 5).
-- Full loads: at most once in 24 hours. Production's runs about 06:55 UTC,
-  24 hours after the first one.
+- Full loads: at most once in 24 hours, failed ones included (nms-client
+  1.3.0 holds to that). Production's runs about 11:58 UTC since 13 Dec 2026,
+  when 1.2.1 fixed the failing full load; before, about 06:55 UTC.
 
 ## Known limitations
 
 - **Change polls carry no cross-over link.** nms-client pairs domestic NOTAMs
   with their ICAO twins itself, but FDC NOTAMs with ICAO twins show twice
   until the next full load.
-- **Details from the full load:** whether production's full load carries the
-  schedule, Q-line and ICAO text shows in its log line; NOTAMs from change
-  polls carry them.
+- **Details from the full load:** production's carries a Q-line for nearly
+  all international and military NOTAMs but few domestic ones, and no ICAO
+  text. A domestic NOTAM takes its ICAO twin's Q-line, and keeps what change
+  polls stored (1.3.0); one with no twin, and no change since, has none, so
+  the app groups it by its first word.
 - **NMS isn't authoritative** for NOTAMs outside the US.

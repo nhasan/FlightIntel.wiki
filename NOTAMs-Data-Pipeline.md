@@ -41,7 +41,7 @@ flowchart TD
     plan -- "no full load yet,<br/>or 24 h since the last,<br/>or last poll over 23 h ago" --> full["Full load:<br/>stream AIXM into a staging table,<br/>swap it in"]
     plan -- otherwise --> poll["Change poll:<br/>changes since the last poll, less 1 min,<br/>upserted"]
     plan -- "a full load is needed<br/>but not yet allowed" --> wait[Wait, logging why]
-    poll --> pair["Pair domestic NOTAMs<br/>with their ICAO twins"]
+    poll --> pair["Pair domestic NOTAMs<br/>with their ICAO twins,<br/>give them their twin's Q-line"]
     full --> clean
     pair --> clean
     wait --> clean
@@ -52,11 +52,25 @@ flowchart TD
   last change poll is more than 23 hours ago, as NMS keeps only 24 hours of
   changes. Never two within 24 hours: if one is needed but not yet allowed,
   the changes NMS does keep are taken, and the next full load fills in the
-  rest. A failed full load waits an hour before it's tried again.
+  rest.
+- **A failed full load** waits a day too, from nms-client 1.3.0, as it may
+  count against NMS's limit: none is tried within 24 hours of the last tried,
+  nor of the last that worked. Only while no NOTAMs have ever been loaded is
+  a failed one tried again after an hour. Each try is noted in
+  `nms_sync_state` before NMS is asked, so a restart remembers it. (Before
+  1.3.0 a failed one was retried hourly, which on 13 Dec 2026 meant five
+  failed full loads against production; see below.)
 - **The full load** is read as a stream into a temporary table, in batches of
   500, then swapped in within one transaction, so readers see the old NOTAMs
   until it commits. A load with fewer than half the NOTAMs held is refused, as
   the sign of a broken download, and the NOTAMs held are kept.
+- **Details are kept** across the swap, from nms-client 1.3.0. The full load
+  gives no ICAO text, and a Q-line mostly for ICAO NOTAMs only, so before the
+  swap a NOTAM keeps any detail a change poll stored for it that the load
+  lacks, while its text is the same. Then a domestic NOTAM without a Q-line
+  takes its ICAO twin's, the twin it names by `xovernotamid` and
+  `xovernotamaccountability`; change polls do the same after pairing. On
+  13 Dec 2026, 3,159 domestic NOTAMs gained a Q-line that way.
 - **Change polls** ask for the changes since the last poll less a minute's
   overlap, so a NOTAM updated as the last poll ran isn't missed. Each NOTAM is
   inserted or updated by its NMS ID, unless the copy held is newer
@@ -111,9 +125,13 @@ change poll updates the NOTAM.
   so a missing part is taken from there.
 - **Skipped messages:** a few NOTAMs, mostly foreign military, have their text
   only in an HTML translation; they're skipped, as fns-client skipped them.
-- **Open question:** the FAA's sample of the full load had no Q-line and no
-  ICAO translation. The full load's log line counts both, so the next run
-  shows what production's carries.
+- **HTML translations** hold XHTML in their `formattedText`. nms-client 1.2.0
+  read it with `getElementText`, which fails on child elements, so every full
+  load failed from its deploy until 1.2.1 (13 Dec 2026), which reads text
+  with its children's and passes the HTML over.
+- **What production's full load carries** (13 Dec 2026): 49,534 of 72,383
+  NOTAMs had a Q-line, nearly all international and military NOTAMs, few
+  domestic ones; none had ICAO text. ICAO text comes only from change polls.
 
 ## Tables
 
@@ -147,8 +165,9 @@ added to an existing table at start-up.
 
 ### `nms_sync_state`
 
-One row: `last_poll` and `last_full_load`, when each last began. Deleting it
-makes the next run a full load.
+One row: `last_poll` and `last_full_load`, when each last began, and from
+1.3.0 `last_full_load_attempt`, when a full load was last tried, whether it
+worked or not. Deleting the row makes the next run a full load.
 
 ## Settings
 
