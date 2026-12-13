@@ -102,6 +102,24 @@ or for some NOTAMs from abroad, whose text is free, the first word.
 | Services | `S`; `F` (but those above) | `SVC` |
 | Other | the rest of `O` | anything else |
 
+**FDC NOTAMs that don't start with their keyword:** NMS gives many FDC
+NOTAMs (612 on 13 Dec 2026) without their keyword first, and with no Q-code.
+When the first word isn't a keyword, the subject comes from, in order:
+
+1. a keyword among the first six words, after a location: `AK..ROUTE`,
+   `OI95 IAP`, `HPN STAR`, `MILFORD, MI..LASER` (Airspace); `SPECIAL IAP` is
+   `IAP`;
+2. an instrument procedure: `AIRPORT, CITY, ST.` first, with or without
+   `U.S. DOD`, or `AMDT`, `ORIG`, `DEPARTURE`, `ARRIVAL`, `TAKEOFF MINIMUMS`,
+   `PROCEDURE NA` near the start: Procedures and charts;
+3. airway minimums: an ARTCC first (`ZME.`) or an airway with `MEA`, `MOCA`,
+   `MRA` or `MCA`: Procedures and charts;
+4. a flight restriction: Airspace;
+5. ADS-B, ADS-R, TIS-B, FIS-B: Communications, as ICAO's Q-code `CB`; GPS,
+   GNSS, WAAS: Navaids, as `G`.
+
+All but 6 of the 612 found a group that way.
+
 There's no lighting group: lighting NOTAMs come under runways, taxiways, the
 aerodrome or obstacles. Each group shows its count and folds away when its
 header is tapped.
