@@ -10,6 +10,7 @@ See the [overview](NOTAMs) for where the NOTAMs come from.
 |---|---|---|---|
 | Airport details, **View NOTAMs** | `AirportNotamActivity` | `AirportNotamFragment` | every NOTAM at the airport's FAA identifier; local times in the airport's time zone |
 | Navaid details, **View NOTAMs** | `NavaidNotamActivity` | `NavaidNotamFragment` | only NAV NOTAMs at the navaid's ident (an airport may share it) |
+| A NOTAM's **Show on map** chip | `NotamMapActivity` | `NotamMapFragment` | where the NOTAM is, on a map ([below](#the-map)) |
 
 Both activities keep the app's usual shell: the toolbar, pull-to-refresh and
 the fragment back stack. The fragments host Compose content.
@@ -25,6 +26,8 @@ flowchart LR
     seen["NotamSeenStore<br/>NOTAMs seen last visit"]
     display["NotamDisplay, NotamItem<br/>subjects, status, order,<br/>times, details"]
     plain["NotamPlainLanguage"]
+    geometry["NotamGeometry<br/>where it is, from its text"]
+    map["NotamMapActivity, NotamMapFragment<br/>osmdroid"]
     screen["NotamScreen<br/>Compose"]
     frag --> vm
     vm --> repo --> parser
@@ -32,19 +35,23 @@ flowchart LR
     frag --> screen
     screen --> display
     screen --> plain
+    display --> geometry
+    frag -- "Show on map" --> map
 ```
 
 | Class | Does |
 |---|---|
 | `NotamRepository` | Fetches `https://api.flightintel.com/notams/{location}` into `NOTAM_{location}.json` in the app's external files folder `notam/`, through a `.part` file renamed when complete. A copy younger than 15 minutes serves unless a refresh is asked for. When a download fails, an older copy, kept up to a day, serves with the reason; with none, the screen says why. |
 | `NotamParser` | Reads the API's list with Gson. Numbers given as strings (`"000"`) are read as numbers; times are ISO 8601. |
-| `NotamItem` | A NOTAM as the screen shows it: number, ICAO twin, subject, text, times, restriction, schedule, Q-line parts, ICAO text. |
+| `NotamItem` | A NOTAM as the screen shows it: number, ICAO twin, subject, text, times, restriction, schedule, Q-line parts, ICAO text, and the shapes of where it is. |
+| `NotamGeometry` | Where a NOTAM is, as `NotamShape`s, from its text or else its Q-line ([below](#where-a-notam-is)); obstacle heights; distances. Plain Kotlin, unit-tested. |
+| `NotamMapActivity`, `NotamMapFragment` | The map: the NOTAM's shapes, and the airport when near, on OpenStreetMap through osmdroid, as the TFR map draws. |
 | `NotamDisplay` | The rules below: subjects, timing, order, status wording, times, the subtitle, the schedule and Q-line wording, the text to copy or share. Plain Kotlin, unit-tested. |
 | `NotamViewModel` | Loads through the repository; holds the screen's state. Survives rotation, so nothing is fetched again. |
 | `NotamSeenStore` | Remembers each location's NOTAM keys (`classification:number`) in the `notams_seen` preferences, keyed by location and, for a navaid, its subject filter (`BOS/NAVAIDS`), so a navaid screen doesn't mark an airport's NOTAMs as new. Forgets a location not visited for 30 days. |
 | `NotamPlainLanguage` | Writes out 134 FAA contractions (`TWY` → TAXIWAY, `U/S` → UNSERVICEABLE). Only words of their own, so idents, coordinates, `183FT` and pairs like `LNAV/VNAV` stay; terms pilots know (ILS, DA, PAPI, RNAV) are left alone. |
 | `NotamScreen` | The Compose screen. |
-| `NotamFragmentBase` | The fragments' common part: the toolbar title and subtitle, the Refresh and Plain language menu items, the settings, copy and share. |
+| `NotamFragmentBase` | The fragments' common part: the toolbar title and subtitle, the Refresh and Plain language menu items, the settings, copy and share, and opening a NOTAM's map with the airport's position. |
 
 ## What the screen shows
 
@@ -148,6 +155,8 @@ which beside the status could read as the NOTAM being closed.
   isn't this one; an estimated end is marked `est.`; a permanent NOTAM reads
   `– permanent`.
 - **Issued**, and **updated** when it's changed since, in the same zone.
+- **Show on map**, a chip with the map icon, on each NOTAM whose location is
+  known ([below](#the-map)): about a third of them.
 - **Menu:** **Copy** and **Share** give the NOTAM as issued with its times;
   **Show ICAO format** (when there's ICAO text) sets out the whole NOTAM, Q-line
   and all, in monospace.
@@ -163,6 +172,47 @@ which beside the status could read as the NOTAM being closed.
 |---|---|---|
 | Show local time | `show_local_time` | times in local time rather than UTC; read again when the screen comes back into view |
 | Plain language | NOTAM screen menu | contractions written out |
+
+## The map
+
+### Where a NOTAM is
+
+For a US NOTAM, the Q-line usually gives only the airport's position and
+5 NM, even for an obstacle 20 NM away, so the text comes first: on
+12 Dec 2026, 37% of NOTAMs gave positions there, as degrees, minutes and
+seconds (`381759.60N0902415.30W`, `395714N 0824240W`).
+
+| Shape | From the text | Example |
+|---|---|---|
+| **Circle** | a radius just before a position: `NM RADIUS OF`, `NAUTICAL MILE RADIUS OF`; abroad also `CIRCLE RADIUS 2000M AROUND`, `RADIUS 1KM CENTRE` | `6.5NM RADIUS OF 395714N0824240W` |
+| **Line** | positions joined by `TO` or a dash, with `LINE` or `EITHER SIDE` just before them; or two joined positions | `0.2NM EITHER SIDE OF A LINE FM … TO … TO …` |
+| **Area** | three or more positions joined by `TO` or a dash; or a list, by commas, semicolons or spaces, that ends where it began | `… TO … TO … TO POINT OF ORIGIN` |
+| **Point** | any other position, such as an obstacle; each of a list that doesn't close | `OBST TOWER LGT (ASR 1252459) 381759.60N0902415.30W` |
+
+- **Several shapes** in one NOTAM, as a TFR may define, each drawn.
+- **No positions in the text:** the Q-line's circle (`coordinates`, `radius`),
+  but only when its radius isn't the usual 5 NM nor a whole region (999).
+- **Can't be placed:** positions given as a radial and distance from a navaid
+  (`MXQ283028.5`) or by name. Those NOTAMs get no chip.
+
+### What it shows
+
+- **The title bar:** `NOTAM 07/331`, with the location.
+- **Circles, areas and lines** in red, as the TFR map draws its areas.
+- **Obstacles**, NOTAMs in the Obstacles group, as the FAA chart's symbol: a
+  narrow inverted V with a dot at its base on the obstacle, taller from
+  1,000 ft AGL as on the chart, with no rays for lights, since most obstacle
+  NOTAMs are about lights that are out. Its heights, MSL with AGL in
+  parentheses, `1,126' (999')`, as the obstacles screen gives them, from the
+  text's `1126FT (999FT AGL)`, when the NOTAM names one obstacle. The label
+  goes to the left of the symbol when it wouldn't fit on the right.
+- **Other points** as red dots.
+- **The airport** in blue with its ident, when it's within 30 NM of the NOTAM,
+  so you can see where the NOTAM is from the field. The navaid screen
+  doesn't pass a position, so its maps have none.
+- **The fit:** everything shown, with a margin clear of the scale bar and the
+  navigation bar the map runs under; a lone point gets at least 2 NM around
+  it.
 
 ## Pull-to-refresh with Compose
 
@@ -180,4 +230,7 @@ than refreshing.
 from the Q-code and from the text,
 statuses and durations, the order, times in UTC and local (across daylight
 saving), the subtitle, the shared text, new NOTAMs, ended ones, plain
-language, schedules and Q-line details.
+language, schedules and Q-line details. `NotamGeometryTest` covers where a
+NOTAM is, on real NOTAM texts: points, circles (metric too), areas, lists
+that close, lines, several shapes in one, the Q-line's circle, what isn't a
+position, nearness and obstacle heights.
