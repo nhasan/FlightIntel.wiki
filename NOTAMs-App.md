@@ -215,7 +215,8 @@ seconds (`381759.60N0902415.30W`, `395714N 0824240W`).
 
 ### What it shows
 
-- **The title bar:** `NOTAM 07/331`, with the location.
+- **The title bar:** `NOTAM 12/002`, with the location's name, `Helena Rgnl`,
+  or its ident for a NOTAM at another location.
 - **Circles, areas and lines** in red, as the TFR map draws its areas.
 - **Obstacles**, NOTAMs in the Obstacles group, as the FAA chart's symbol: a
   narrow inverted V with a dot at its base on the obstacle, taller from
@@ -228,12 +229,20 @@ seconds (`381759.60N0902415.30W`, `395714N 0824240W`).
 - **The airport** in blue with its ident, when it's within 30 NM of the NOTAM,
   so you can see where the NOTAM is from the field. The navaid screen
   doesn't pass a position, so its maps have none.
-- **How far and which way:** a light blue dashed line from the airport to the
-  NOTAM (its point, its circle's centre, or the middle of the rest), labelled
-  halfway with the distance and compass point, `3.6 NM SW`; the title bar gives
-  it in full, as the obstacles screen does: `3.6 NM SW of 2GC, heading 217° M`,
-  the heading magnetic from the airport. Not shown within 0.5 NM of the
-  airport, where the title bar names the location instead.
+- **How far and which way:** a light blue dashed line to the NOTAM, labelled
+  halfway with the distance and compass point, `2.8 NM WSW`, the compass point
+  from the magnetic heading, as the obstacles screen gives it. Not shown
+  within 0.5 NM of where it's measured from.
+- **Measured from what the NOTAM names:** a NOTAM's note after its position,
+  `(2.76NM SW HLN)`, says what it's measured from. Of the airports and navaids
+  with that ident, the map takes the one at the distance stated (within 5% or
+  0.15 NM), the airport when both are, as with a navaid on the field; so at
+  HLN, where the FAA measures from the HLN VORTAC 1.2 NM east of the field,
+  the line runs from `HLN VORTAC`, marked beside the airport. With no note, or
+  no match, the line runs from the airport, to the NOTAM's point, its circle's
+  centre, or the middle of the rest. Of 12,832 NOTAMs with such a note (13 Dec
+  2026), the distance matched the airport for 12,035 (2,109 with a navaid on the
+  field too), only a navaid for 47, and nothing for 750.
 - **Colors** from `colors.xml`: `red_700` for what the NOTAM covers (the TFR
   map's too), `blue_800` for the airport and the label, `blue_300` for the
   line.
@@ -260,4 +269,5 @@ saving), the subtitle, the shared text, new NOTAMs, ended ones, plain
 language, schedules and Q-line details. `NotamGeometryTest` covers where a
 NOTAM is, on real NOTAM texts: points, circles (metric too), areas, lists
 that close, lines, several shapes in one, the Q-line's circle, what isn't a
-position, nearness, obstacle heights, bearings and the middle of the shapes.
+position, nearness, obstacle heights, bearings, the middle of the shapes, and
+reading and matching what a NOTAM says it's measured from.

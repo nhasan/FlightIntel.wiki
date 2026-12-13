@@ -125,6 +125,7 @@ The NOTAM screens' changes, on `master` and not yet in a release:
 
 | Pull request | Merged | What changed |
 |---|---|---|
+| [#104](https://github.com/nhasan/FlightIntel/pull/104) | 13 Dec 2026 | The map measures from the airport or navaid the NOTAM's note names, `(2.76NM SW HLN)`, at its stated distance, such as the HLN VORTAC; the title bar shows the location's name |
 | [#103](https://github.com/nhasan/FlightIntel/pull/103) | 13 Dec 2026 | FDC NOTAMs that don't start with their keyword (612 of them) grouped by the keyword after a location, procedure and airway wording, flight restrictions, and ADS-B or GPS services |
 | [#102](https://github.com/nhasan/FlightIntel/pull/102) | 13 Dec 2026 | The obstacle symbol and its heights in red again, a regression from #100 |
 | [#101](https://github.com/nhasan/FlightIntel/pull/101) | 13 Dec 2026 | The pull-to-refresh spinner only while NOTAMs shown are refreshed, not on the first load; Try again shows the screen's own progress |
