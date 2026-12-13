@@ -17,12 +17,14 @@ From an airport's details, **View NOTAMs** opens the airport's NOTAMs; from a
 navaid's details, the navaid's. The screen:
 
 - groups NOTAMs by subject (Runways, Taxiways and aprons, Procedures and
-  charts, Navaids, Airspace, Obstacles, …), each group able to fold away;
-- marks each with badges: **Closed** or **Out of service**, a status such as
+  charts, Navaids, Airspace, Obstacles, …), from their Q-code or else their
+  first word, each group able to fold away;
+- marks each with badges: **Closure**, **Out of service**, **Limited**,
+  **Active** or **Work in progress**, a status such as
   *In effect*, *Ends in 40 min* or *Starts in 3 d*, and **New** for NOTAMs
   added since the last visit;
 - puts what's in effect first, closures and outages at the top;
-- filters to all, in effect or upcoming;
+- filters to all, in effect or upcoming, and to one subject;
 - gives times in UTC or in the airport's local time, as the app's
   *Show local time* setting asks;
 - shows a NOTAM's schedule, anything unusual in its Q-line (altitudes, IFR or
