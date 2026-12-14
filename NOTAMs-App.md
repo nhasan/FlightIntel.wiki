@@ -309,7 +309,7 @@ matter most there, above **View NOTAMs**. `NotamDisplay.keyNotams()` picks:
 Those applying now come first, then closures, outages and field conditions,
 by subject, the soonest to apply first; at most six. Each row is the NOTAM,
 cut at a word to about 70 characters and in plain language if that's on, with
-its status from `NotamDisplay.keyStatus()`: `Active for 2 h`, `Until 14 Dec
+below it, smaller, its status from `NotamDisplay.keyStatus()`: `Active for 2 h`, `Until 14 Dec
 23:00Z`, `Permanent` or `From 15 Dec 14:00Z`, in UTC or the airport's time. A
 field condition report is its surface and summary instead, with `Observed 3 h ago`
 ([above](#field-condition-reports)).
