@@ -204,6 +204,23 @@ as `SR MINUS30`, free text, sunrise with no position) is shown as text, and
 the NOTAM as in effect, as before. The **In effect** and **Upcoming** chips go
 by the NOTAM's dates, not its schedule.
 
+### Field condition reports
+
+`NotamFieldCondition` reads a field condition report (FICON), such as
+`RWY 07R FICON 5/5/5 100 PCT 1/8IN WET SN 180FT WID REMAINDER 2IN WET SN OBS AT 2612132231.`:
+its surface (`RWY 07R`, `TWY A`, `APRON ALL`), runway condition codes (`5/5/5`),
+conditions made readable (`100% 1/8 in wet snow`: `%`, `in`, `ft`, `snow`, lower
+case), braking action (`BA GOOD TO MEDIUM`), observation time (`OBS AT`), and
+`COND NOT MNT` (not monitored until a time). All 745 reports in the data on
+13 Dec 2026 parse. Its NOTAM adds two lines:
+
+- `Field condition: 5/5/5, 100% 1/8 in wet snow …`
+- `Observed 13 Dec 22:31Z, 3 h ago`, in UTC or local time, with
+  `; not monitored until …` when that applies.
+
+On the airport screen its key row reads `RWY 07R: 5/5/5, 100% 1/8 in wet snow…`,
+with `Observed 3 h ago` as its status.
+
 ### When things go wrong
 
 - A refresh that fails keeps the NOTAMs shown, with *Couldn't refresh: …*.
@@ -293,7 +310,9 @@ Those applying now come first, then closures, outages and field conditions,
 by subject, the soonest to apply first; at most six. Each row is the NOTAM,
 cut at a word to about 70 characters and in plain language if that's on, with
 its status from `NotamDisplay.keyStatus()`: `Active for 2 h`, `Until 14 Dec
-23:00Z`, `Permanent` or `From 15 Dec 14:00Z`, in UTC or the airport's time.
+23:00Z`, `Permanent` or `From 15 Dec 14:00Z`, in UTC or the airport's time. A
+field condition report is its surface and summary instead, with `Observed 3 h ago`
+([above](#field-condition-reports)).
 Each opens the airport's NOTAMs.
 
 They come through `NotamRepository`, so the screen downloads them the first

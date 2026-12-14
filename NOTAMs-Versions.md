@@ -125,6 +125,7 @@ The NOTAM screens' changes, on `master` and not yet in a release:
 
 | Pull request | Merged | What changed |
 |---|---|---|
+| [#111](https://github.com/nhasan/FlightIntel/pull/111) | 14 Dec 2026 | Field condition reports summarized (codes, conditions, braking action), with when they were observed and how long ago, on the card and in the airport screen's key NOTAMs |
 | [#110](https://github.com/nhasan/FlightIntel/pull/110) | 13 Dec 2026 | Key NOTAMs on the airport screen, at the top of Airport Info: runway, aerodrome and navaid closures and outages and runway field conditions, applying now or within a day |
 | [#109](https://github.com/nhasan/FlightIntel/pull/109) | 13 Dec 2026 | Scheduled NOTAMs: *Active for 2 h* or *Next in 5 h* from their schedule, its window now or next in UTC or local time, and a closure outside its hours not sorted first |
 | [#104](https://github.com/nhasan/FlightIntel/pull/104) | 13 Dec 2026 | The map measures from the airport or navaid the NOTAM's note names, `(2.76NM SW HLN)`, at its stated distance, such as the HLN VORTAC; the title bar shows the location's name |
