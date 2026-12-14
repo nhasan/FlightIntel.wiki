@@ -10,6 +10,7 @@ See the [overview](NOTAMs) for where the NOTAMs come from.
 |---|---|---|---|
 | Airport details, **View NOTAMs** | `AirportNotamActivity` | `AirportNotamFragment` | every NOTAM at the airport's FAA identifier; local times in the airport's time zone |
 | Navaid details, **View NOTAMs** | `NavaidNotamActivity` | `NavaidNotamFragment` | only NAV NOTAMs at the navaid's ident (an airport may share it) |
+| An airport's key NOTAM, in its **Airport Info** ([below](#key-notams-on-the-airport-screen)) | `AirportNotamActivity` | `AirportNotamFragment` | the airport's NOTAMs |
 | A NOTAM's **Show on map** chip | `NotamMapActivity` | `NotamMapFragment` | where the NOTAM is, on a map ([below](#the-map)) |
 
 Both activities keep the app's usual shell: the toolbar, pull-to-refresh and
@@ -274,6 +275,32 @@ seconds (`381759.60N0902415.30W`, `395714N 0824240W`).
   navigation bar the map runs under; a lone point gets at least 2 NM around
   it.
 
+## Key NOTAMs on the airport screen
+
+The airport screen lists, at the top of **Airport Info**, the NOTAMs that
+matter most there, above **View NOTAMs**. `NotamDisplay.keyNotams()` picks:
+
+- **closures and outages** (**Closure**, **Out of service**) of the runways,
+  the aerodrome and its navaids, and runway **field condition** reports
+  (FICON);
+- that **apply now**, or start, or next become active by their schedule,
+  **within a day**;
+- not taxiway closures, **Limited** restrictions, ended NOTAMs, or outages of
+  signs or taxiway lights (text naming `SIGN`, `HLDG PSN` or `TWY`, such as
+  `RWY 04R HLDG PSN SIGN S SIDE LGT U/S`; a closure naming one stays).
+
+Those applying now come first, then closures, outages and field conditions,
+by subject, the soonest to apply first; at most six. Each row is the NOTAM,
+cut at a word to about 70 characters and in plain language if that's on, with
+its status from `NotamDisplay.keyStatus()`: `Active for 2 h`, `Until 14 Dec
+23:00Z`, `Permanent` or `From 15 Dec 14:00Z`, in UTC or the airport's time.
+Each opens the airport's NOTAMs.
+
+They come through `NotamRepository`, so the screen downloads them the first
+time (or after 15 minutes) and the NOTAM screen then uses that copy; the rows
+are added once they're in. With none, or none to be had, Airport Info is as
+before: **View NOTAMs** and **View D-ATIS**.
+
 ## Pull-to-refresh with Compose
 
 The activity's `SwipeRefreshLayout` asks whether the page can scroll up
@@ -296,4 +323,5 @@ that close, lines, several shapes in one, the Q-line's circle, what isn't a
 position, nearness, obstacle heights, bearings, the middle of the shapes, and
 reading and matching what a NOTAM says it's measured from. `NotamScheduleTest`
 covers each schedule form, windows past midnight, the NOTAM's period, and what
-isn't understood.
+isn't understood. `keyNotamsForTheAirportScreen` covers the airport screen's selection,
+order, limit and statuses.
