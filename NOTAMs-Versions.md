@@ -10,6 +10,7 @@ tagged with each version and `latest`.
 
 | Version | Merged | Deployed | Pull requests |
 |---|---|---|---|
+| 1.3.1 | 14 Dec 2026 | 14 Dec 02:43 | [#13](https://github.com/nhasan/nms-client/pull/13) |
 | 1.3.0 | 13 Dec 2026 | 13 Dec 12:13 | [#12](https://github.com/nhasan/nms-client/pull/12) |
 | 1.2.1 | 13 Dec 2026 | 13 Dec 11:58 | [#11](https://github.com/nhasan/nms-client/pull/11) |
 | 1.2.0 | 12 Dec 2026 | 12 Dec 16:27 | [#8](https://github.com/nhasan/nms-client/pull/8) |
@@ -17,6 +18,13 @@ tagged with each version and `latest`.
 | 1.1.1 | 11 Dec 2026 | 11 Dec | [#5](https://github.com/nhasan/nms-client/pull/5) |
 | 1.1.0 | 11 Dec 2026 | 11 Dec | [#4](https://github.com/nhasan/nms-client/pull/4) |
 | 1.0.0 | 11 Dec 2026 | 11 Dec, against staging | [#1](https://github.com/nhasan/nms-client/pull/1), [#2](https://github.com/nhasan/nms-client/pull/2) |
+
+### 1.3.1: ICAO twins led by the location are paired
+
+- **Pairing after change polls** now also matches an ICAO twin whose text is
+  the location, a space, then the domestic text, as NMS writes many: `12/310`
+  `NAV ILS RWY 07R CAT II NA` and `A8144/26` `ANC NAV ILS RWY 07R CAT II NA`.
+  Before, both showed. The first poll after the deploy paired 31.
 
 ### 1.3.0: details kept, full loads spaced a day apart
 

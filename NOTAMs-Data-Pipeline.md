@@ -91,7 +91,7 @@ The full load gives the link; change polls don't, and nothing in them names
 the twin. So after each change poll, nms-client pairs a `DOM` and an `INTL`
 NOTAM, neither linked yet, at the same location, with the same text and the
 same start and end, writing each one's number and accountability into the
-other, as the full load would. Only one-to-one matches are paired, so NOTAMs
+other, as the full load would. The ICAO twin's text may be led by the location (`ANC NAV ILS RWY 07R CAT II NA`), as NMS writes many; from 1.3.1 that matches too. Only one-to-one matches are paired, so NOTAMs
 that merely look alike never are. FDC NOTAMs, worded differently from their
 twins, wait for the next full load. A link once made is kept when a later
 change poll updates the NOTAM.
