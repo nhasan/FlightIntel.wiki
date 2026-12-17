@@ -10,6 +10,7 @@ tagged with each version and `latest`.
 
 | Version | Merged | Deployed | Pull requests |
 |---|---|---|---|
+| 1.3.2 | 15 Dec 2026 | 15 Dec 13:44 | [#16](https://github.com/nhasan/nms-client/pull/16) |
 | 1.3.1 | 14 Dec 2026 | 14 Dec 02:43 | [#13](https://github.com/nhasan/nms-client/pull/13) |
 | 1.3.0 | 13 Dec 2026 | 13 Dec 12:13 | [#12](https://github.com/nhasan/nms-client/pull/12) |
 | 1.2.1 | 13 Dec 2026 | 13 Dec 11:58 | [#11](https://github.com/nhasan/nms-client/pull/11) |
@@ -18,6 +19,18 @@ tagged with each version and `latest`.
 | 1.1.1 | 11 Dec 2026 | 11 Dec | [#5](https://github.com/nhasan/nms-client/pull/5) |
 | 1.1.0 | 11 Dec 2026 | 11 Dec | [#4](https://github.com/nhasan/nms-client/pull/4) |
 | 1.0.0 | 11 Dec 2026 | 11 Dec, against staging | [#1](https://github.com/nhasan/nms-client/pull/1), [#2](https://github.com/nhasan/nms-client/pull/2) |
+
+### 1.3.2: full loads back to under a minute
+
+- **The staging table is analyzed before the merge.** Since 1.3.0 full loads
+  took 742 s and 751 s, against 21-53 s before, and no change polls ran
+  meanwhile. The load is staged in a temp table, which autovacuum never
+  analyzes, so Postgres took it for nearly empty and ran 1.3.0's twin Q-line
+  copy, a self-join, as a nested loop comparing every domestic NOTAM with every
+  ICAO one. `ANALYZE notams_load` before the merge makes it a merge join. The
+  first full load after the deploy (16 Dec 12:10) took 38 s for 77,427 NOTAMs.
+- **The full load's log line** now ends with how long the merge took
+  (`merged in 3.1 s`).
 
 ### 1.3.1: ICAO twins led by the location are paired
 
